@@ -80,4 +80,6 @@ The second biggest offender is `evaluation.py:598` which is the `@trace` decorat
 
 After that, `celtypes.py:822` is the `celtypes.MapType.__repr__()` method.
 
-`evaluation.py:727` is the core `Evaluator.evaluate()` method. This is where the bulk of the work is done. This accounts for 709 ms to process 1,000 resources. That's 0.7 ms per resource. 
+`evaluation.py:727` is a wrapper around the Lark `Interpreter.visit_children()`. This is where the bulk of the work is done. This accounts for 709 ms to process 1,000 resources. That's 0.7 ms per resource. 
+
+`adapter.py:97` is the JSON-to-CEL conversion done to native Python objects to wrap then as CEL data types. While this is invoked at least once for each incoming resource, it seems to perform reasonably well when compared to the cost of logging and tracing.
