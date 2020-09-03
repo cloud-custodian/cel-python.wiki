@@ -42,6 +42,8 @@ Note that the filter is poorly-design, and there are some cases for which it wil
 
 # Raw Data
 
+This is a piece of the profile showing calls with a total time of (about) 100ms or more.
+
 ```
         49036254 function calls (30102877 primitive calls) in 18.999 seconds
 
