@@ -11,7 +11,10 @@ resource["IamInstanceProfile"]["Arn"].matches("(.*)(?=Enterprise-Reserved-CloudC
 && present(resource["Tags"].filter(x, x["Key"] == "ASSET")[0]["Value"]))
 ```
 
-This is not optimal in any sense. It was a mechanical translation of a Cloud Custodian policy (lightly edited.)
+This is not actually completely useful. It was a mechanical translation of an actual Cloud Custodian policy (lightly edited.)
+
+This filter will break for resources with an `ASSET` tag of None. It will also break for resources with no `ASSET` tag at all.
+A small change to the CEL can fix some of these problems. The point, however, was to gather profile data.
 
 ```
         filters:
