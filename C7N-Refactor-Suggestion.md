@@ -2,7 +2,7 @@ When using CEL filters, there will be no unique `Filter` subclass instances embe
 
 Instead of specialized `Filter` subclass, the `FilterCEL` class will be used.
 
-For two examples of the consequences of this, consider `image-age` and `metrics`.
+For two examples of the consequences of this, consider `type: image-age` and `type: metrics` filters.
 
 -   `image-age`.
     The description of an AWS EC2 instance has an image identifier, but no details on the image.
