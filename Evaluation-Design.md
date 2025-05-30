@@ -38,14 +38,16 @@ This can be worked around, by emitting a `result()`-based sub-expressions as sep
 
 ```python
 e_1 = "42 // 0"
-e_1a = "result(e_1)"
+e_1r = "result(e_1)"
 e_2 = "true"
-e_2a = "result(e_2)"
-e_3 = "logical_or(e_1a, e_2a)"
+e_2r = "result(e_2)"
+e_3 = "logical_or(e_1r, e_2r)"
 CEL = "result(e_3)"
 ```
 
 This means the overall CEL expression becomes a sequence of statements, culminating in one that sets the `CEL` variable with the result.
+
+This is required for the commutative short-circuit operations and any macros that silently absorb exceptions.
 
 ## Interim Solution 2
 
