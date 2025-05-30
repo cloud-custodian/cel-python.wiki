@@ -21,9 +21,31 @@ The implementations would be `__add__ = eval_error(class.__add__)` to wrap the s
 
 Introducing this monad may also reduce the need for the `function_eval()` and `method_eval()` methods of the `Evaluation` class.
 
+## Interim Solution 1
+
 One alternative is to leave things (mostly) as they are, and define a version of `eval()` called `result()`.
 This function evaluates a string, mapping Python exceptions to `CELEvalError` objects. 
 It will behave somewhat like the `@eval_error` decorator and the `Evaluator.function_eval()` method.
 This is a proxy for a future `Result` monad.
 
-The newly-renamed `result()` function can be used by the `Transpiler` class around exposed, native Python operations.
+This newly-renamed `result()` function can be used by the `Transpiler` class around exposed, native Python operations.
+
+This is complicated by the fact that there would be nested `result("some_string")` functions.
+Consider `result("result('result(\"some_string\")')")`.
+The nested quotes become a bit of a problem for making sure the whole thing parses properly.
+
+This can be worked around, by emitting a `result()`-based sub-expressions as separate named strings.
+
+```python
+e_1 = "some_string"
+e_2 = "result(e_1)"
+CEL = "result(e_2)"
+```
+
+This means the overall CEL expression becomes a sequence of statements, culminating in one that sets the `CEL` variable with the result.
+
+## Interim Solution 2
+
+Revise the `celtypes` package to raise `CELEvalError` exceptions instead of native Python exceptions.
+This is a profound API change.
+It's also much more useful, since the native Python operators -- when applied to celtypes class instances -- would properly raise `CELEvalError` without the need for an additional `@eval_error` decoration.
