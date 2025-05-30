@@ -1,4 +1,4 @@
-# Example
+# Example 1
 
 We located a fairly complex-looking EC2-related policy.
 
@@ -43,7 +43,7 @@ Note that the filter is poorly-design, and there are some cases for which it wil
 
 
 
-# Raw Data
+## Raw Data
 
 This is a piece of the profile showing calls with a total time of (about) 100ms or more.
 
@@ -77,7 +77,7 @@ This is a piece of the profile showing calls with a total time of (about) 100ms 
    618162    0.099    0.000    0.099    0.000 __init__.py:1614(isEnabledFor)
 ```
 
-# Analysis
+## Analysis
 
 The biggest offender is `celtypes.py:915` which is the `__repr__()` method of the `celtypes.StringType` class. Clearly, logging is a costly part of this.
 
@@ -88,3 +88,13 @@ After that, `celtypes.py:822` is the `celtypes.MapType.__repr__()` method.
 `evaluation.py:727` is a wrapper around the Lark `Interpreter.visit_children()`. This is where the bulk of the work is done. This accounts for 709 ms to process 1,000 resources. That's 0.7 ms per resource. 
 
 `adapter.py:97` is the JSON-to-CEL conversion done to native Python objects to wrap then as CEL data types. While this is invoked at least once for each incoming resource, it seems to perform reasonably well when compared to the cost of logging and tracing.
+
+# Example 2
+
+See issue [#68 Performance of evaluation](https://github.com/cloud-custodian/cel-python/issues/68).
+
+This reflects the same pattern shown above: 
+
+- As expected, the lark `visit_children()` is where time is spent. 
+
+- There's time spent in `logging.info()` operations. A `@trace` decorator injects quite a bit of logging that should be made optional. If tracing isn't required, the decorator should do nothing, removing some function calls. The time is negligible.
