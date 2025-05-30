@@ -52,5 +52,5 @@ This is required for the commutative short-circuit operations and any macros tha
 ## Interim Solution 2
 
 Revise the `celtypes` package to raise `CELEvalError` exceptions instead of native Python exceptions.
-This is a profound API change.
+This is a potentially profound API change for any application using or extending the `celtypes` classes.
 It's also much more useful, since the native Python operators -- when applied to celtypes class instances -- would properly raise `CELEvalError` without the need for an additional `@eval_error` decoration.
