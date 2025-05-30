@@ -21,13 +21,9 @@ The implementations would be `__add__ = eval_error(class.__add__)` to wrap the s
 
 Introducing this monad may also reduce the need for the `function_eval()` and `method_eval()` methods of the `Evaluation` class.
 
-The alternative is to leave things (mostly) as they are, and define a `result()` function.
-This function maps Python exceptions to `CELEvalError` objects. 
-It will have the implementation details of the `@eval_error` decorator and th `Evaluator.function_eval()` method.
-This is a proxy for a future `Result` monad.  
+One alternative is to leave things (mostly) as they are, and define a version of `eval()` called `result()`.
+This function evaluates a string, mapping Python exceptions to `CELEvalError` objects. 
+It will behave somewhat like the `@eval_error` decorator and the `Evaluator.function_eval()` method.
+This is a proxy for a future `Result` monad.
 
-The newly-renamed `result()` function has two use cases:
-
-- It wraps Python operations; the `@eval_error` decorator uses it.
-
-- It can then be used by the `Transpiler` class around exposed, native Python operations.  
+The newly-renamed `result()` function can be used by the `Transpiler` class around exposed, native Python operations.
