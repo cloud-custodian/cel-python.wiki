@@ -54,3 +54,25 @@ This is required for the commutative short-circuit operations and any macros tha
 Revise the `celtypes` package to raise `CELEvalError` exceptions instead of native Python exceptions.
 This is a potentially profound API change for any application using or extending the `celtypes` classes.
 It's also much more useful, since the native Python operators -- when applied to celtypes class instances -- would properly raise `CELEvalError` without the need for an additional `@eval_error` decoration.
+
+Consider the following docstring from ``celtypes``.
+
+> CEL types will raise :exc:`ValueError` for out-of-range values and :exc:`TypeError`
+> for operations they refuse.
+> The :py:mod:`evaluation` module can capture these exceptions and turn them into result values.
+> This can permit the logic operators to quietly silence them via "short-circuiting".
+
+> In the normal course of events, CEL's evaluator may attempt operations between a
+> CEL exception result and an instance of one of CEL types.
+> We rely on this leading to an ordinary Python :exc:`TypeError` to be raised to propogate
+> the error. Or. A logic operator may discard the error object.
+
+> The :py:mod:`evaluation` module extends these types with it's own :exc:`CELEvalError` exception.
+> We try to keep that as a separate concern from the core operator implementations here.
+> We leverage Python features, which means raising exceptions when there is a problem.
+
+This needs to be altered to reflect a somewhat simpler design:
+
+-  `CELEvalError` is part of `celtypes`.
+
+-  The native `ValueError` and `TypeError` exceptions are **not** raise, instead `CELEvalError` is used.
