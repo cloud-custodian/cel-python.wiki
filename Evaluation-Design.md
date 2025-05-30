@@ -31,15 +31,18 @@ This is a proxy for a future `Result` monad.
 This newly-renamed `result()` function can be used by the `Transpiler` class around exposed, native Python operations.
 
 This is complicated by the fact that there would be nested `result("some_string")` functions.
-Consider `result("result('result(\"some_string\")')")`.
+Consider `result("result('logical_or('result(\"true\")', 'result(\"42 // 0\")')")`.
 The nested quotes become a bit of a problem for making sure the whole thing parses properly.
 
 This can be worked around, by emitting a `result()`-based sub-expressions as separate named strings.
 
 ```python
-e_1 = "some_string"
-e_2 = "result(e_1)"
-CEL = "result(e_2)"
+e_1 = "42 // 0"
+e_1a = "result(e_1)"
+e_2 = "true"
+e_2a = "result(e_2)"
+e_3 = "logical_or(e_1a, e_2a)"
+CEL = "result(e_3)"
 ```
 
 This means the overall CEL expression becomes a sequence of statements, culminating in one that sets the `CEL` variable with the result.
