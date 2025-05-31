@@ -44,12 +44,15 @@ e_1r = "result(e_1)"
 e_2 = "true"
 e_2r = "result(e_2)"
 e_3 = "logical_or(e_1r, e_2r)"
-CEL = "result(e_3)"
+e_4 = "result(e_3)"
+CEL = e_4
 ```
 
-This means the overall CEL expression becomes a sequence of statements, culminating in one that sets the `CEL` variable with the result.
+This kind of multi-step processing is needed for ``_||_``, ``_&&_``, and ``_?_:_``, where there are expressions that may raise an exception, and the exception needs to be treated like the Left branch of an `Either`.
+This may also be required for any macros that silently absorb exceptions.
 
-This is required for the commutative short-circuit operations and any macros that silently absorb exceptions.
+This means the overall CEL expression becomes a sequence of statements.
+An extra statement that sets any easy-to-find `CEL` variable with the result.
 
 ## Interim Solution 2
 
