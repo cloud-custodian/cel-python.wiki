@@ -23,9 +23,11 @@ The implementations would be `__add__ = eval_error(class.__add__)` to wrap the s
 
 Introducing this monad may also reduce the need for the `function_eval()` and `method_eval()` methods of the `Evaluation` class.
 
+There several interim solutions that avoid a breaking change to the way `celtypes` exceptions work.
+
 ## Interim Solution 1
 
-One alternative is to leave things (mostly) as they are, and define a version of `eval()` called `result()`.
+Define a version of `eval()` called `result()`.
 This function evaluates a string, mapping Python exceptions to `CELEvalError` objects. 
 It will behave somewhat like the `@eval_error` decorator and the `Evaluator.function_eval()` method.
 
@@ -33,14 +35,14 @@ The `result()` function will be used by the `Transpiler` class around exposed, n
 This catches the native exception, mapping it to `CELEvalError`.
 
 This is complicated by the fact that there would be nested `result("some_string")` functions.
-Consider `result("result('logical_or('result(\"true\")', 'result(\"42 // 0\")')")`.
+Consider `result("result('logical_or('result(\"true\")', 'result(\"42 / 0\")')")`.
 The nested quotes become a bit of a problem for making sure the whole thing parses properly.
 
 This can be worked around, by emitting a `result()`-based sub-expressions as separate named strings.
 
 ```python
-e_1l = "true"
-e_1r = "42 // 0"
+e_1l = "celtypes.BoolType(True)"
+e_1r = "celtypes.IntType(42) / celtypes.IntType(0)"
 e_1 = logical_or(result(e_1l), result(e_1r))
 CEL = e_1
 ```
@@ -49,9 +51,36 @@ This kind of multi-step processing is needed for ``_||_``, ``_&&_``, and ``_?_:_
 This may also be required for any macros that silently absorb exceptions.
 
 This means the overall CEL expression becomes a sequence of statements.
-An extra statement that sets any easy-to-find `CEL` variable with the result.
+The final statement sets any easy-to-find `CEL` variable to the result.
 
 ## Interim Solution 2
+
+Instead of strings for expressions that need to be wrapped in a `try:/except:` block, create lambda objects.
+This can be passed to the `result()` function for evaluation.
+This has the tiny advantage of avoiding `eval()`, which many folks find scary.
+
+Each lambda can accept an `Activation` instance with variable bindings.
+
+```python
+e_1l = lambda a: celtypes.BoolType(True)
+e_1r = lambda a: celtypes.IntType(42) / celtypes.IntType(0)
+e_1 = logical_or(result(e_1l), result(e_1r))
+CEL = e_1
+```
+
+This relies on a global `the_activation` to provide the activations that will be used to compute the result.
+The final statement sets any easy-to-find `CEL` variable to the result.
+
+```python
+def result(expr: Callable[[Activation], Result]) -> Result:
+    global the_activation
+    try:
+        return expr(the_activation)
+    except ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError as ex:
+        return CELEvalError(str(ex), ex)
+```
+
+## Breaking Change
 
 Revise the `celtypes` package to raise `CELEvalError` exceptions instead of native Python exceptions.
 This is a potentially profound API change for any application using or extending the `celtypes` classes.
