@@ -40,12 +40,9 @@ This can be worked around, by emitting a `result()`-based sub-expressions as sep
 
 ```python
 e_1 = "42 // 0"
-e_1r = "result(e_1)"
 e_2 = "true"
-e_2r = "result(e_2)"
-e_3 = "logical_or(e_1r, e_2r)"
-e_4 = "result(e_3)"
-CEL = e_4
+e_3 = logical_or(result(e_1), result(e_2))
+CEL = e_3
 ```
 
 This kind of multi-step processing is needed for ``_||_``, ``_&&_``, and ``_?_:_``, where there are expressions that may raise an exception, and the exception needs to be treated like the Left branch of an `Either`.
