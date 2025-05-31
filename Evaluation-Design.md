@@ -47,6 +47,12 @@ e_1 = logical_or(result(e_1l), result(e_1r))
 CEL = e_1
 ```
 
+We can define `result()` using the `@eval_error` decorator:
+
+```python
+result = eval_error(eval)
+```
+
 This kind of multi-step processing is needed for ``_||_``, ``_&&_``, and ``_?_:_``, where there are expressions that may raise an exception, and the exception needs to be treated like the Left branch of an `Either`.
 This may also be required for any macros that silently absorb exceptions.
 
@@ -82,7 +88,7 @@ def cel_expr(act: Activation) -> Result:
     return CEL
 ```
 
-The `result()` function, used to map Python exceptions to CELEvalError objects, would be this:
+The `result()` function, used to map Python exceptions to CELEvalError objects, could be this:
 
 ```python
 def result(expr: Callable[[Activation], Result]) -> Result:
@@ -93,6 +99,15 @@ def result(expr: Callable[[Activation], Result]) -> Result:
         return CELEvalError(str(ex), ex)
 ```
 
+Or, an alternative is this:
+
+```python
+def cel_eval(expr: Callable[[Activation], Result]) -> Result:
+    global the_activation
+    return expr(the_activation)
+
+result = eval_error(cel_eval)
+```
 ## Breaking Change
 
 Revise the `celtypes` package to raise `CELEvalError` exceptions instead of native Python exceptions.
