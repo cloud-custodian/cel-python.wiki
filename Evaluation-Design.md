@@ -4,7 +4,9 @@ A `Result` monad might be a better design than a `Result` type which is a `celpy
 
 See Chapter 13 of [Functional Python Programming](https://www.packtpub.com/en-us/product/functional-python-programming-3rd-edition-9781803232577).
 
-The results of CEL expressions are a PyMonad `Either`. 
+## Long Term Focus
+
+The results of CEL expressions (the `Result` type) needs to be a subclass of PyMonad `Either`. 
 The Right branch is a proper `Value | CELType`. The Left branch is a `CELEvalError`. 
 Using an `Either` instance would clarify processing, and reduce the need for some of the `isinstance()` overheads.
  
