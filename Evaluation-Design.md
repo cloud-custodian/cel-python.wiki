@@ -29,7 +29,8 @@ One alternative is to leave things (mostly) as they are, and define a version of
 This function evaluates a string, mapping Python exceptions to `CELEvalError` objects. 
 It will behave somewhat like the `@eval_error` decorator and the `Evaluator.function_eval()` method.
 
-This newly-renamed `result()` function can be used by the `Transpiler` class around exposed, native Python operations.
+The `result()` function will be used by the `Transpiler` class around exposed, native Python operations.
+This catches the native exception, mapping it to `CELEvalError`.
 
 This is complicated by the fact that there would be nested `result("some_string")` functions.
 Consider `result("result('logical_or('result(\"true\")', 'result(\"42 // 0\")')")`.
