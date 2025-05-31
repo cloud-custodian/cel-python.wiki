@@ -76,7 +76,7 @@ def result(expr: Callable[[Activation], Result]) -> Result:
     global the_activation
     try:
         return expr(the_activation)
-    except ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError as ex:
+    except (ValueError, KeyError, TypeError, ZeroDivisionError, OverflowError) as ex:
         return CELEvalError(str(ex), ex)
 ```
 
