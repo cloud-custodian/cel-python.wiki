@@ -39,10 +39,10 @@ The nested quotes become a bit of a problem for making sure the whole thing pars
 This can be worked around, by emitting a `result()`-based sub-expressions as separate named strings.
 
 ```python
-e_1 = "true"
-e_2 = "42 // 0"
-e_3 = logical_or(result(e_1), result(e_2))
-CEL = e_3
+e_1l = "true"
+e_1r = "42 // 0"
+e_1 = logical_or(result(e_1l), result(e_1r))
+CEL = e_1
 ```
 
 This kind of multi-step processing is needed for ``_||_``, ``_&&_``, and ``_?_:_``, where there are expressions that may raise an exception, and the exception needs to be treated like the Left branch of an `Either`.
