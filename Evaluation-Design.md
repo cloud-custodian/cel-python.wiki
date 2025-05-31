@@ -28,7 +28,6 @@ Introducing this monad may also reduce the need for the `function_eval()` and `m
 One alternative is to leave things (mostly) as they are, and define a version of `eval()` called `result()`.
 This function evaluates a string, mapping Python exceptions to `CELEvalError` objects. 
 It will behave somewhat like the `@eval_error` decorator and the `Evaluator.function_eval()` method.
-This is a proxy for a future `Result` monad.
 
 This newly-renamed `result()` function can be used by the `Transpiler` class around exposed, native Python operations.
 
