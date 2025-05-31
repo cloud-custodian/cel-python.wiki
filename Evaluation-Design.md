@@ -39,8 +39,8 @@ The nested quotes become a bit of a problem for making sure the whole thing pars
 This can be worked around, by emitting a `result()`-based sub-expressions as separate named strings.
 
 ```python
-e_1 = "42 // 0"
-e_2 = "true"
+e_1 = "true"
+e_2 = "42 // 0"
 e_3 = logical_or(result(e_1), result(e_2))
 CEL = e_3
 ```
