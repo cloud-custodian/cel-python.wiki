@@ -64,8 +64,8 @@ Each lambda can accept an `Activation` instance with variable bindings.
 ```python
 e_1l = lambda a: celtypes.BoolType(True)
 e_1r = lambda a: celtypes.IntType(42) / celtypes.IntType(0)
-e_1 = logical_or(result(e_1l), result(e_1r))
-CEL = e_1
+e_1 = lambda a: logical_or(result(e_1l), result(e_1r))
+CEL = lambda a: e_1
 ```
 
 This relies on a global `the_activation` to provide the activations that will be used to compute the result.
