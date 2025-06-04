@@ -4,7 +4,8 @@ A `Result` monad might be a better design than a `Result` type which is a `celpy
 
 See Chapter 13 of [Functional Python Programming](https://www.packtpub.com/en-us/product/functional-python-programming-3rd-edition-9781803232577).
 
-In releases prior or 0.4.0, the "short-circuit" operators (i.e., `_&&_`, `_||_`, and `_?_:_`) evaluated all operands and then resolved a final result. This is inefficient, but simple. A smarter policy is to evaluate them left-to-right, skipping any operands that do not need to have a value computed.
+An important note is the way the "short-circuit" operators (i.e., `_&&_`, `_||_`, and `_?_:_`) work.
+In order to permit replacing this functions, the implementation evaluates all operands and the resolves a final result from the operand values. This involves monad-like processing of `BoolType | CELEvalError` object. This is inefficient, but simple. An alternative is to provide function closures instead of values: the function can then compute values of only the necessary operands.
 
 ## Long Term Focus
 
